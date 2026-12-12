@@ -16,11 +16,13 @@ const initialArray = [72, 35, 91, 48, 20, 63, 84, 12, 56, 43, 98, 27]
 
 function createBubbleSortSteps(input) {
   const values = [...input]
+
   const frames = [{
     array: [...values],
     comparing: [],
     swapping: [],
     sorted: [],
+    minimum: null,
     comparisons: 0,
     swaps: 0,
     description: 'Ready! Press Play or Next Step to begin Bubble Sort.',
@@ -39,6 +41,7 @@ function createBubbleSortSteps(input) {
         comparing: [j, j + 1],
         swapping: [],
         sorted: [...sorted],
+        minimum: null,
         comparisons,
         swaps,
         description: `Comparing ${values[j]} and ${values[j + 1]}.`,
@@ -55,6 +58,7 @@ function createBubbleSortSteps(input) {
           comparing: [j, j + 1],
           swapping: [j, j + 1],
           sorted: [...sorted],
+          minimum: null,
           comparisons,
           swaps,
           description: `Swapped ${first} and ${values[j]}.`,
@@ -69,6 +73,7 @@ function createBubbleSortSteps(input) {
       comparing: [],
       swapping: [],
       sorted: [...sorted],
+      minimum: null,
       comparisons,
       swaps,
       description: `${values[values.length - i - 1]} is now in its correct position.`,
@@ -82,6 +87,7 @@ function createBubbleSortSteps(input) {
     comparing: [],
     swapping: [],
     sorted: values.map((_, index) => index),
+    minimum: null,
     comparisons,
     swaps,
     description: 'Sorting complete! The entire array is now sorted.',
@@ -90,10 +96,134 @@ function createBubbleSortSteps(input) {
   return frames
 }
 
+function createSelectionSortSteps(input) {
+  const values = [...input]
+
+  const frames = [{
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: [],
+    minimum: null,
+    comparisons: 0,
+    swaps: 0,
+    description: 'Ready! Press Play or Next Step to begin Selection Sort.',
+  }]
+
+  let comparisons = 0
+  let swaps = 0
+
+  for (let i = 0; i < values.length - 1; i++) {
+    let minIndex = i
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: Array.from({ length: i }, (_, index) => index),
+      minimum: minIndex,
+      comparisons,
+      swaps,
+      description: `Starting a new pass. ${values[minIndex]} is the current minimum candidate.`,
+    })
+
+    for (let j = i + 1; j < values.length; j++) {
+      comparisons++
+
+      frames.push({
+        array: [...values],
+        comparing: [minIndex, j],
+        swapping: [],
+        sorted: Array.from({ length: i }, (_, index) => index),
+        minimum: minIndex,
+        comparisons,
+        swaps,
+        description: `Comparing current minimum ${values[minIndex]} with ${values[j]}.`,
+      })
+
+      if (values[j] < values[minIndex]) {
+        minIndex = j
+
+        frames.push({
+          array: [...values],
+          comparing: [minIndex, j],
+          swapping: [],
+          sorted: Array.from({ length: i }, (_, index) => index),
+          minimum: minIndex,
+          comparisons,
+          swaps,
+          description: `New minimum found: ${values[minIndex]}.`,
+        })
+      }
+    }
+
+    if (minIndex !== i) {
+      const first = values[i]
+      values[i] = values[minIndex]
+      values[minIndex] = first
+      swaps++
+
+      frames.push({
+        array: [...values],
+        comparing: [],
+        swapping: [i, minIndex],
+        sorted: Array.from({ length: i }, (_, index) => index),
+        minimum: i,
+        comparisons,
+        swaps,
+        description: `Swapping ${first} with the smallest element ${values[i]}.`,
+      })
+    } else {
+      frames.push({
+        array: [...values],
+        comparing: [],
+        swapping: [],
+        sorted: Array.from({ length: i }, (_, index) => index),
+        minimum: i,
+        comparisons,
+        swaps,
+        description: `${values[i]} is already the smallest element in this section. No swap needed.`,
+      })
+    }
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: Array.from({ length: i + 1 }, (_, index) => index),
+      minimum: null,
+      comparisons,
+      swaps,
+      description: `${values[i]} is now in its correct sorted position.`,
+    })
+  }
+
+  frames.push({
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: values.map((_, index) => index),
+    minimum: null,
+    comparisons,
+    swaps,
+    description: 'Sorting complete! The entire array is now sorted.',
+  })
+
+  return frames
+}
+
+function createTimeline(input, algorithm) {
+  if (algorithm === 'Selection Sort') {
+    return createSelectionSortSteps(input)
+  }
+
+  return createBubbleSortSteps(input)
+}
+
 function App() {
   const [selected, setSelected] = useState('Bubble Sort')
   const [array, setArray] = useState(initialArray)
-  const [timeline, setTimeline] = useState(() => createBubbleSortSteps(initialArray))
+  const [timeline, setTimeline] = useState(() => createTimeline(initialArray, 'Bubble Sort'))
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [speed, setSpeed] = useState(500)
@@ -101,7 +231,7 @@ function App() {
 
   const currentAlgorithm = algorithms.find((item) => item.name === selected)
   const currentFrame = timeline[stepIndex]
-  const isBubbleSort = selected === 'Bubble Sort'
+  const isSupportedSort = selected === 'Bubble Sort' || selected === 'Selection Sort'
   const isFinished = stepIndex === timeline.length - 1
 
   useEffect(() => {
@@ -119,14 +249,14 @@ function App() {
     return () => clearTimeout(timer)
   }, [isPlaying, stepIndex, timeline, speed])
 
-  function generateArray() {
+  function generateArray(size = arraySize) {
     const newArray = Array.from(
-      { length: arraySize },
+      { length: size },
       () => Math.floor(Math.random() * 90) + 10
     )
 
     setArray(newArray)
-    setTimeline(createBubbleSortSteps(newArray))
+    setTimeline(createTimeline(newArray, selected))
     setStepIndex(0)
     setIsPlaying(false)
   }
@@ -134,22 +264,13 @@ function App() {
   function resetArray() {
     setArray(initialArray)
     setArraySize(initialArray.length)
-    setTimeline(createBubbleSortSteps(initialArray))
+    setTimeline(createTimeline(initialArray, selected))
     setStepIndex(0)
     setIsPlaying(false)
   }
 
-  function startSorting() {
-    if (!isBubbleSort) return
-
-    const newTimeline = createBubbleSortSteps(array)
-    setTimeline(newTimeline)
-    setStepIndex(0)
-    setIsPlaying(true)
-  }
-
   function togglePlay() {
-    if (!isBubbleSort) return
+    if (!isSupportedSort) return
 
     if (isFinished) {
       setStepIndex(0)
@@ -161,13 +282,15 @@ function App() {
   }
 
   function nextStep() {
-    if (!isBubbleSort) return
+    if (!isSupportedSort) return
+
     setIsPlaying(false)
     setStepIndex((previous) => Math.min(previous + 1, timeline.length - 1))
   }
 
   function previousStep() {
-    if (!isBubbleSort) return
+    if (!isSupportedSort) return
+
     setIsPlaying(false)
     setStepIndex((previous) => Math.max(previous - 1, 0))
   }
@@ -175,6 +298,16 @@ function App() {
   function changeAlgorithm(name) {
     setSelected(name)
     setIsPlaying(false)
+
+    if (name === 'Bubble Sort' || name === 'Selection Sort') {
+      setTimeline(createTimeline(array, name))
+      setStepIndex(0)
+    }
+  }
+
+  function changeArraySize(size) {
+    setArraySize(size)
+    generateArray(size)
   }
 
   return (
@@ -280,7 +413,7 @@ function App() {
           <div>
             <div className="eyebrow">THE PLAYGROUND / 02</div>
             <h2>See it <span>in action.</span></h2>
-            <p>Experiment with an array and watch Bubble Sort work.</p>
+            <p>Experiment with an array and watch {selected} work.</p>
           </div>
           <span className="workspace-status"><i /> WORKSPACE READY</span>
         </div>
@@ -320,17 +453,19 @@ function App() {
                 <span className="complexity-label">{currentAlgorithm.complexity}</span>
               </div>
 
-              {isBubbleSort ? (
+              {isSupportedSort ? (
                 <>
                   <div className="chart animated-chart">
                     {currentFrame.array.map((value, index) => {
                       const isSorted = currentFrame.sorted.includes(index)
                       const isSwapping = currentFrame.swapping.includes(index)
                       const isComparing = currentFrame.comparing.includes(index)
+                      const isMinimum = selected === 'Selection Sort' && currentFrame.minimum === index
 
                       let barClass = ''
                       if (isSorted) barClass = 'sorted-bar'
                       else if (isSwapping) barClass = 'swapping-bar'
+                      else if (isMinimum) barClass = 'minimum-bar'
                       else if (isComparing) barClass = 'comparing-bar'
 
                       return (
@@ -350,6 +485,9 @@ function App() {
                   <div className="chart-legend">
                     <span><i className="legend-unsorted" /> UNSORTED</span>
                     <span><i className="legend-comparing" /> COMPARING</span>
+                    {selected === 'Selection Sort' && (
+                      <span><i className="legend-minimum" /> CURRENT MINIMUM</span>
+                    )}
                     <span><i className="legend-swapping" /> SWAPPING</span>
                     <span><i className="legend-sorted" /> SORTED</span>
                   </div>
@@ -367,7 +505,7 @@ function App() {
 
                   <div className="controls">
                     <button className="control-button" onClick={resetArray}>↺ Reset</button>
-                    <button className="control-button" onClick={generateArray}>⚄ Generate</button>
+                    <button className="control-button" onClick={() => generateArray()}>⚄ Generate</button>
                     <div className="control-spacer" />
                     <button className="control-button" onClick={previousStep} disabled={stepIndex === 0}>← Back</button>
                     <button className="next-button" onClick={togglePlay}>
@@ -381,10 +519,7 @@ function App() {
                       ARRAY SIZE
                       <select
                         value={arraySize}
-                        onChange={(event) => {
-                          setArraySize(Number(event.target.value))
-                          setIsPlaying(false)
-                        }}
+                        onChange={(event) => changeArraySize(Number(event.target.value))}
                       >
                         <option value={6}>6 elements</option>
                         <option value={8}>8 elements</option>
@@ -423,8 +558,8 @@ function App() {
               )}
 
               <p className="workspace-note">
-                {isBubbleSort
-                  ? 'Bubble Sort · Real comparisons · Real swaps · Step-by-step execution'
+                {isSupportedSort
+                  ? `${selected} · Real comparisons · Step-by-step execution`
                   : 'This algorithm is currently in the development roadmap.'}
               </p>
             </div>
