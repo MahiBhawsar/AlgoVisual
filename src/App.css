@@ -1662,3 +1662,17 @@ select {
 .legend-minimum {
   background: #B97869;
 }
+
+/* =================================
+   INSERTION SORT — CURRENT KEY
+================================= */
+
+.key-bar {
+  background: #B97869 !important;
+  border-color: #E4A092 !important;
+  box-shadow: 0 0 18px #B9786955;
+}
+
+.legend-key {
+  background: #B97869;
+}

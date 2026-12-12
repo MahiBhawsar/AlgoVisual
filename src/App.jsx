@@ -212,13 +212,132 @@ function createSelectionSortSteps(input) {
   return frames
 }
 
+function createInsertionSortSteps(input) {
+  const values = [...input]
+
+  const frames = [{
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: [],
+    minimum: null,
+    keyIndex: null,
+    comparisons: 0,
+    swaps: 0,
+    description: 'Ready! Press Play or Next Step to begin Insertion Sort.',
+  }]
+
+  let comparisons = 0
+  let swaps = 0
+
+  for (let i = 1; i < values.length; i++) {
+    let j = i
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: [],
+      minimum: null,
+      keyIndex: j,
+      comparisons,
+      swaps,
+      description: `Picking ${values[j]} as the key. We will find its correct position in the sorted section.`,
+    })
+
+    while (j > 0) {
+      comparisons++
+
+      frames.push({
+        array: [...values],
+        comparing: [j - 1, j],
+        swapping: [],
+        sorted: [],
+        minimum: null,
+        keyIndex: j,
+        comparisons,
+        swaps,
+        description: `Comparing key ${values[j]} with ${values[j - 1]} on its left.`,
+      })
+
+      if (values[j - 1] > values[j]) {
+        const leftValue = values[j - 1]
+        const keyValue = values[j]
+
+        values[j - 1] = keyValue
+        values[j] = leftValue
+        swaps++
+        j--
+
+        frames.push({
+          array: [...values],
+          comparing: [],
+          swapping: [j, j + 1],
+          sorted: [],
+          minimum: null,
+          keyIndex: j,
+          comparisons,
+          swaps,
+          description: `${leftValue} moves one position right. The key ${keyValue} moves left.`,
+        })
+      } else {
+        frames.push({
+          array: [...values],
+          comparing: [j - 1, j],
+          swapping: [],
+          sorted: [],
+          minimum: null,
+          keyIndex: j,
+          comparisons,
+          swaps,
+          description: `${values[j]} is greater than or equal to ${values[j - 1]}. The key has found its correct position.`,
+        })
+
+        break
+      }
+    }
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: Array.from({ length: i + 1 }, (_, index) => index),
+      minimum: null,
+      keyIndex: null,
+      comparisons,
+      swaps,
+      description: `${values[j]} is now in its correct position. The first ${i + 1} elements are sorted.`,
+    })
+  }
+
+  frames.push({
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: values.map((_, index) => index),
+    minimum: null,
+    keyIndex: null,
+    comparisons,
+    swaps,
+    description: 'Sorting complete! The entire array is now sorted.',
+  })
+
+  return frames
+}
+
+
 function createTimeline(input, algorithm) {
   if (algorithm === 'Selection Sort') {
     return createSelectionSortSteps(input)
   }
 
+  if (algorithm === 'Insertion Sort') {
+    return createInsertionSortSteps(input)
+  }
+
   return createBubbleSortSteps(input)
 }
+
 
 function App() {
   const [selected, setSelected] = useState('Bubble Sort')
@@ -231,7 +350,7 @@ function App() {
 
   const currentAlgorithm = algorithms.find((item) => item.name === selected)
   const currentFrame = timeline[stepIndex]
-  const isSupportedSort = selected === 'Bubble Sort' || selected === 'Selection Sort'
+  const isSupportedSort = ['Bubble Sort', 'Selection Sort', 'Insertion Sort'].includes(selected)
   const isFinished = stepIndex === timeline.length - 1
 
   useEffect(() => {
@@ -461,10 +580,13 @@ function App() {
                       const isSwapping = currentFrame.swapping.includes(index)
                       const isComparing = currentFrame.comparing.includes(index)
                       const isMinimum = selected === 'Selection Sort' && currentFrame.minimum === index
+                      const isKey = selected === 'Insertion Sort' && currentFrame.keyIndex === index
 
                       let barClass = ''
+
                       if (isSorted) barClass = 'sorted-bar'
                       else if (isSwapping) barClass = 'swapping-bar'
+                      else if (isKey) barClass = 'key-bar'
                       else if (isMinimum) barClass = 'minimum-bar'
                       else if (isComparing) barClass = 'comparing-bar'
 
@@ -483,14 +605,20 @@ function App() {
                   </div>
 
                   <div className="chart-legend">
-                    <span><i className="legend-unsorted" /> UNSORTED</span>
-                    <span><i className="legend-comparing" /> COMPARING</span>
-                    {selected === 'Selection Sort' && (
-                      <span><i className="legend-minimum" /> CURRENT MINIMUM</span>
-                    )}
-                    <span><i className="legend-swapping" /> SWAPPING</span>
-                    <span><i className="legend-sorted" /> SORTED</span>
-                  </div>
+  <span><i className="legend-unsorted" /> UNSORTED</span>
+  <span><i className="legend-comparing" /> COMPARING</span>
+
+  {selected === 'Selection Sort' && (
+    <span><i className="legend-minimum" /> CURRENT MINIMUM</span>
+  )}
+
+  {selected === 'Insertion Sort' && (
+    <span><i className="legend-key" /> CURRENT KEY</span>
+  )}
+
+  <span><i className="legend-swapping" /> SWAPPING</span>
+  <span><i className="legend-sorted" /> SORTED</span>
+</div>
 
                   <div className="algorithm-message">
                     <span>LIVE EXPLANATION</span>
