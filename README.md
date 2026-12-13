@@ -191,7 +191,7 @@ Suggestions, feedback, and contributions are welcome.
 Developed as a learning and development project by **Mahi Bhawsar**.
 
 **GitHub:** [MahiBhawsar](https://github.com/MahiBhawsar)
-
+Live Demo: https://algovisual-tau.vercel.app/
 **Repository:** [AlgoVisual](https://github.com/MahiBhawsar/AlgoVisual)
 
 ---
