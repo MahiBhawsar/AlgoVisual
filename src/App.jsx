@@ -325,7 +325,128 @@ function createInsertionSortSteps(input) {
   return frames
 }
 
+function createMergeSortSteps(input) {
+  const values = [...input]
+  const frames = []
 
+  let comparisons = 0
+  let swaps = 0
+
+  frames.push({
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: [],
+    minimum: null,
+    comparisons,
+    swaps,
+    description: 'Ready! Merge Sort will divide the array into smaller parts and merge them in sorted order.',
+  })
+
+  function mergeSort(left, right) {
+    if (left >= right) return
+
+    const middle = Math.floor((left + right) / 2)
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: [],
+      minimum: null,
+      comparisons,
+      swaps,
+      description: `Dividing the array from position ${left + 1} to ${right + 1} into two halves.`,
+    })
+
+    mergeSort(left, middle)
+    mergeSort(middle + 1, right)
+
+    const leftPart = values.slice(left, middle + 1)
+    const rightPart = values.slice(middle + 1, right + 1)
+
+    let i = 0
+    let j = 0
+    let k = left
+
+    while (i < leftPart.length && j < rightPart.length) {
+      comparisons++
+
+      frames.push({
+        array: [...values],
+        comparing: [left + i, middle + 1 + j],
+        swapping: [],
+        sorted: [],
+        minimum: null,
+        comparisons,
+        swaps,
+        description: `Comparing ${leftPart[i]} and ${rightPart[j]} to decide which comes first.`,
+      })
+
+      if (leftPart[i] <= rightPart[j]) {
+        values[k] = leftPart[i]
+        i++
+      } else {
+        values[k] = rightPart[j]
+        j++
+      }
+
+      swaps++
+      k++
+
+      frames.push({
+        array: [...values],
+        comparing: [],
+        swapping: [k - 1],
+        sorted: [],
+        minimum: null,
+        comparisons,
+        swaps,
+        description: `Placing ${values[k - 1]} into its correct position.`,
+      })
+    }
+
+    while (i < leftPart.length) {
+      values[k] = leftPart[i]
+      i++
+      k++
+      swaps++
+    }
+
+    while (j < rightPart.length) {
+      values[k] = rightPart[j]
+      j++
+      k++
+      swaps++
+    }
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: Array.from({ length: right - left + 1 }, (_, index) => left + index),
+      minimum: null,
+      comparisons,
+      swaps,
+      description: `The section from position ${left + 1} to ${right + 1} is now merged in sorted order.`,
+    })
+  }
+
+  mergeSort(0, values.length - 1)
+
+  frames.push({
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: values.map((_, index) => index),
+    minimum: null,
+    comparisons,
+    swaps,
+    description: 'Sorting complete! The entire array is now sorted.',
+  })
+
+  return frames
+}
 function createTimeline(input, algorithm) {
   if (algorithm === 'Selection Sort') {
     return createSelectionSortSteps(input)
@@ -333,6 +454,10 @@ function createTimeline(input, algorithm) {
 
   if (algorithm === 'Insertion Sort') {
     return createInsertionSortSteps(input)
+  }
+
+  if (algorithm === 'Merge Sort') {
+    return createMergeSortSteps(input)
   }
 
   return createBubbleSortSteps(input)
@@ -350,7 +475,7 @@ function App() {
 
   const currentAlgorithm = algorithms.find((item) => item.name === selected)
   const currentFrame = timeline[stepIndex]
-  const isSupportedSort = ['Bubble Sort', 'Selection Sort', 'Insertion Sort'].includes(selected)
+  const isSupportedSort = ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort'].includes(selected)
   const isFinished = stepIndex === timeline.length - 1
 
   useEffect(() => {
@@ -418,10 +543,10 @@ function App() {
     setSelected(name)
     setIsPlaying(false)
 
-    if (name === 'Bubble Sort' || name === 'Selection Sort') {
-      setTimeline(createTimeline(array, name))
-      setStepIndex(0)
-    }
+    if (['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort'].includes(name)) {
+  setTimeline(createTimeline(array, name))
+  setStepIndex(0)
+}
   }
 
   function changeArraySize(size) {
