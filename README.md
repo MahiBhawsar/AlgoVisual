@@ -1,267 +1,199 @@
-AlgoVisual – Interactive Algorithm Visualizer
+# AlgoVisual – Interactive Algorithm Visualizer
 
-Understand algorithms. Visualize logic. Learn by doing.
+**Understand algorithms. Visualize logic. Learn by doing.**
 
-AlgoVisual is an interactive algorithm visualization platform designed to make learning Data Structures and Algorithms (DSA) easier, more intuitive, and engaging.
+AlgoVisual is an interactive algorithm visualization platform built to make learning Data Structures and Algorithms (DSA) easier, more intuitive, and engaging.
 
-Instead of simply reading theoretical explanations or looking at static diagrams, users can visualize how algorithms work step by step through interactive animations. The platform aims to help students and developers understand the logic behind algorithms, observe how data changes during execution, and develop a stronger understanding of problem-solving techniques.
+Instead of relying only on theoretical explanations, AlgoVisual allows users to watch algorithms execute step by step through interactive animations. Users can observe how elements are compared, swapped, arranged, and searched while controlling the execution themselves.
 
+The goal is simple: make complex algorithmic concepts easier to understand through visual learning.
 
-PROJECT OVERVIEW
+---
 
-Learning Data Structures and Algorithms can be challenging, especially when trying to understand how an algorithm executes internally.
+## Features
 
-AlgoVisual aims to solve this problem by providing a visual learning environment where users can:
+- **7 Interactive Algorithms** – Explore five sorting algorithms and two searching algorithms.
+- **Step-by-Step Visualization** – Watch how algorithms process data.
+- **Playback Controls** – Play, pause, move forward, and move backward through execution.
+- **Animation Speed Control** – Adjust the visualization speed.
+- **Random Array Generation** – Generate new datasets to experiment with.
+- **Custom Search Input** – Choose the target value for searching algorithms.
+- **Visual Highlights** – Identify comparisons, swaps, pivots, minimum values, keys, and search results.
+- **Algorithm Explanations** – Follow the logic behind each execution step.
+- **Responsive Interface** – Explore algorithms through an interactive web interface.
 
-- Watch algorithms execute step by step.
-- Understand how data structures change during execution.
-- Control the speed of algorithm animations.
-- Pause, resume, and reset visualizations.
-- Experiment with different inputs.
-- Understand algorithm complexity through time and space complexity analysis.
+---
 
-The goal is to turn abstract algorithmic concepts into interactive visual experiences.
+## Implemented Algorithms
 
+### 1. Sorting Algorithms
 
-OBJECTIVES
+Sorting algorithms arrange elements in a particular order.
 
-- Make Data Structures and Algorithms easier to understand.
-- Provide visual representations of algorithm execution.
-- Encourage interactive and practical learning.
-- Help students understand algorithmic logic rather than memorize solutions.
-- Create a centralized platform for exploring and comparing algorithms.
+| Algorithm | Best Case | Average Case | Worst Case |
+|---|---:|---:|---:|
+| Bubble Sort | O(n) | O(n²) | O(n²) |
+| Selection Sort | O(n²) | O(n²) | O(n²) |
+| Insertion Sort | O(n) | O(n²) | O(n²) |
+| Merge Sort | O(n log n) | O(n log n) | O(n log n) |
+| Quick Sort | O(n log n) | O(n log n) | O(n²) |
 
+### 2. Searching Algorithms
 
-PLANNED FEATURES
+Searching algorithms locate a particular element within a dataset.
 
-1. Sorting Algorithms
+| Algorithm | Best Case | Average Case | Worst Case |
+|---|---:|---:|---:|
+| Linear Search | O(1) | O(n) | O(n) |
+| Binary Search | O(1) | O(log n) | O(log n) |
 
-Visualize how different sorting algorithms arrange elements in ascending or descending order.
+*Note: Binary Search requires sorted input.*
 
-Planned algorithms:
+---
 
-- Bubble Sort
-- Selection Sort
-- Insertion Sort
-- Merge Sort
-- Quick Sort
-- Heap Sort
+## Technology Stack
 
+- **JavaScript** – Algorithm implementation and visualization logic.
+- **React.js** – Frontend development and state management.
+- **HTML5** – Application structure.
+- **CSS3** – Styling, layouts, and animations.
+- **Vite** – Development server and build tooling.
+- **Git & GitHub** – Version control and project management.
 
-2. Searching Algorithms
+---
 
-Understand how algorithms locate elements within a dataset.
+## How It Works
 
-Planned algorithms:
+1. Select an algorithm from the algorithm library.
+2. Generate an array or provide a search target.
+3. The algorithm processes the input and generates execution steps.
+4. React displays the current execution state visually.
+5. Use playback controls to move through the algorithm.
+6. Observe comparisons, swaps, and other important operations.
+7. Read the explanations to understand the algorithm's logic.
 
-- Linear Search
-- Binary Search
+---
 
+## Getting Started
 
-3. Data Structures
+### Prerequisites
 
-Explore how different data structures store, organize, and manipulate information.
+Make sure you have installed:
 
-Planned data structures:
+- [Node.js](https://nodejs.org/)
+- npm (included with Node.js)
+- Git
 
-- Arrays
-- Linked Lists
-- Stacks
-- Queues
-- Trees
-- Binary Search Trees
-- Graphs
-- Heaps
+### Installation
 
+**1. Clone the repository**
 
-4. Graph Algorithms
+```bash
+git clone https://github.com/MahiBhawsar/AlgoVisual.git
+```
 
-Visualize graph traversal and pathfinding techniques.
+**2. Navigate to the project directory**
 
-Planned algorithms:
+```bash
+cd AlgoVisual
+```
 
-- Breadth-First Search (BFS)
-- Depth-First Search (DFS)
-- Dijkstra's Shortest Path Algorithm
-- A* Search Algorithm
+**3. Install dependencies**
 
+```bash
+npm install
+```
 
-5. Interactive Controls
+**4. Start the development server**
 
-The visualization environment is planned to include:
+```bash
+npm run dev
+```
 
-- Play and Pause
-- Step Forward and Step Backward
-- Reset Visualization
-- Animation Speed Control
-- Custom Input
-- Random Data Generation
+**5. Open the application**
 
+Visit the local URL displayed in your terminal, usually:
 
-6. Algorithm Information
+```text
+http://localhost:5173
+```
 
-Each algorithm will have a dedicated information section containing:
+---
 
-- Algorithm description
-- Working principle
-- Step-by-step explanation
-- Time Complexity
-- Space Complexity
-- Best, Average and Worst Case Analysis
-- Practical use cases
+## Future Enhancements
 
+The following features are potential additions for future versions:
 
-TECHNOLOGY STACK
+- Heap Sort and additional sorting algorithms.
+- Advanced data structure visualizations.
+- Graph traversal algorithms (BFS and DFS).
+- Pathfinding algorithms (Dijkstra and A*).
+- Side-by-side algorithm comparison.
+- Step-by-step pseudocode highlighting.
+- Custom graph and dataset creation.
+- Detailed algorithm complexity information.
+- Additional visualization and learning tools.
 
-JavaScript – Algorithm implementation and visualization logic
+---
 
-React.js – Frontend development
+## Project Structure
 
-HTML5 – Application structure
-
-CSS3 – Styling and animations
-
-Git and GitHub – Version control and collaboration
-
-Additional libraries and tools may be introduced as development progresses.
-
-
-PROJECT ARCHITECTURE
-
-AlgoVisual will follow a modular structure, separating algorithm implementations, visualization components, and the user interface.
-
-Proposed project structure:
-
-AlgoVisual
+```text
+AlgoVisual/
 │
-├── public
-│   └── assets
+├── public/
+│   └── assets/
 │
-├── src
-│   │
-│   ├── algorithms
-│   │   ├── sorting
-│   │   ├── searching
-│   │   ├── graph
-│   │   └── data-structures
-│   │
-│   ├── components
-│   │   ├── Navbar
-│   │   ├── Visualizer
-│   │   ├── Controls
-│   │   └── ComplexityInfo
-│   │
-│   ├── pages
-│   │
-│   ├── styles
-│   │
-│   ├── utils
-│   │
+├── src/
 │   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
 │   └── main.jsx
 │
-├── README.md
+├── index.html
 ├── package.json
-└── index.html
+├── package-lock.json
+└── README.md
+```
 
-The directory structure is a proposed starting structure and may change as development progresses.
+*The structure may evolve as the project grows.*
 
+---
 
-HOW IT WILL WORK
+## Learning Outcomes
 
-The planned visualization workflow:
+Building AlgoVisual helped explore:
 
-1. The user selects an algorithm.
-2. The user provides custom input or generates random data.
-3. The algorithm processes the input.
-4. The application generates a sequence of execution steps.
-5. React renders these steps as visual animations.
-6. The user controls the execution using playback controls.
-7. The application displays relevant algorithm information and complexity analysis.
+- Algorithm implementation using JavaScript.
+- Sorting and searching techniques.
+- React components and state management.
+- Interactive animations and visualization.
+- Step-based algorithm execution.
+- Time complexity and algorithm analysis.
+- Git and GitHub version control.
 
+---
 
-LEARNING GOALS
+## Contributing
 
-Through this project, the development process will focus on:
-
-- Understanding and implementing algorithms using JavaScript.
-- Strengthening Data Structures and Algorithms fundamentals.
-- Learning React component architecture and state management.
-- Working with animations and interactive UI components.
-- Writing modular, reusable and maintainable code.
-- Understanding time and space complexity.
-- Practicing Git and GitHub workflows.
-
-
-CURRENT DEVELOPMENT STATUS
-
-Status: Initial Development
-
-Project Initialization – In Progress
-
-Frontend Setup – Planned
-
-Sorting Visualizations – Planned
-
-Searching Visualizations – Planned
-
-Data Structures – Planned
-
-Graph Algorithms – Planned
-
-Interactive Controls – Planned
-
-Complexity Analysis – Planned
-
-Testing – Planned
-
-Deployment – Planned
-
-Features will be marked as completed as they are implemented and tested.
-
-
-FUTURE ENHANCEMENTS
-
-Potential improvements for future versions:
-
-- Side-by-side algorithm comparison.
-- Custom array and graph creation.
-- Code execution visualization.
-- Algorithm comparison based on execution time.
-- Responsive mobile interface.
-- Dark and light themes.
-- Step-by-step pseudocode highlighting.
-- More advanced algorithms and data structures.
-
-
-GETTING STARTED
-
-Installation and execution instructions will be added once the initial application structure and development environment are finalized.
-
-
-CONTRIBUTING
-
-AlgoVisual is an evolving learning project.
-
-Suggestions, feedback, bug reports, and contributions are welcome.
-
-If you would like to contribute:
+Suggestions, feedback, and contributions are welcome.
 
 1. Fork the repository.
 2. Create a new branch.
 3. Make your changes.
-4. Commit your changes with a meaningful message.
+4. Commit with a meaningful message.
 5. Open a Pull Request.
 
+---
 
-AUTHOR
+## Author
 
-Developed as a learning and development project.
+Developed as a learning and development project by **Mahi Bhawsar**.
 
+**GitHub:** [MahiBhawsar](https://github.com/MahiBhawsar)
 
-LICENSE
+**Repository:** [AlgoVisual](https://github.com/MahiBhawsar/AlgoVisual)
 
-The licensing information will be added as the project progresses.
+---
 
-
-AlgoVisual – Understand the logic behind every algorithm.
+**AlgoVisual – Understand the logic behind every algorithm.**
