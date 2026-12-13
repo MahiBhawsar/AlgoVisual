@@ -577,7 +577,143 @@ function createQuickSortSteps(input) {
   return frames
 }
 
-function createTimeline(input, algorithm) {
+// ---------- SEARCHING ----------
+function searchFrame(array, extra) {
+  return {
+    array: [...array],
+    comparing: [],
+    swapping: [],
+    sorted: [],
+    minimum: null,
+    pivotIndex: null,
+    swaps: 0,
+    foundIndex: null,
+    eliminated: [],
+    low: null,
+    middle: null,
+    high: null,
+    ...extra,
+  }
+}
+
+function createLinearSearchSteps(input, target) {
+  const values = [...input]
+  const frames = [searchFrame(values, {
+    comparisons: 0,
+    description: `Ready! Linear Search will look for ${target}, one element at a time.`,
+  })]
+  const checked = []
+  let comparisons = 0
+
+  for (let i = 0; i < values.length; i++) {
+    comparisons++
+
+    frames.push(searchFrame(values, {
+      comparing: [i],
+      eliminated: [...checked],
+      comparisons,
+      description: `Checking index ${i}: is ${values[i]} equal to ${target}?`,
+    }))
+
+    if (values[i] === target) {
+      frames.push(searchFrame(values, {
+        foundIndex: i,
+        eliminated: [...checked],
+        comparisons,
+        description: `Found ${target} at index ${i} after ${comparisons} comparison(s).`,
+      }))
+      return frames
+    }
+
+    checked.push(i)
+  }
+
+  frames.push(searchFrame(values, {
+    eliminated: [...checked],
+    comparisons,
+    description: `${target} is not in the array. All ${values.length} elements were checked.`,
+  }))
+
+  return frames
+}
+
+function createBinarySearchSteps(input, target) {
+  // Binary Search only works on sorted data, so sort a copy first
+  const values = [...input].sort((a, b) => a - b)
+  let low = 0
+  let high = values.length - 1
+  let comparisons = 0
+
+  const outside = () => values
+    .map((_, index) => index)
+    .filter((index) => index < low || index > high)
+
+  const frames = [searchFrame(values, {
+    low,
+    high,
+    comparisons,
+    description: `The array has been sorted. Binary Search will now look for ${target}.`,
+  })]
+
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2)
+    comparisons++
+
+    frames.push(searchFrame(values, {
+      low,
+      middle,
+      high,
+      eliminated: outside(),
+      comparisons,
+      description: `Range is index ${low} to ${high}. Comparing middle value ${values[middle]} with ${target}.`,
+    }))
+
+    if (values[middle] === target) {
+      frames.push(searchFrame(values, {
+        foundIndex: middle,
+        eliminated: outside(),
+        comparisons,
+        description: `Found ${target} at index ${middle} after ${comparisons} comparison(s).`,
+      }))
+      return frames
+    }
+
+    let reason
+    if (values[middle] < target) {
+      low = middle + 1
+      reason = `${values[middle]} is smaller than ${target}, so discard the left half.`
+    } else {
+      high = middle - 1
+      reason = `${values[middle]} is larger than ${target}, so discard the right half.`
+    }
+
+    frames.push(searchFrame(values, {
+      low: low <= high ? low : null,
+      high: low <= high ? high : null,
+      eliminated: outside(),
+      comparisons,
+      description: reason,
+    }))
+  }
+
+  frames.push(searchFrame(values, {
+    eliminated: values.map((_, index) => index),
+    comparisons,
+    description: `${target} is not in the array. The search range is empty.`,
+  }))
+
+  return frames
+}
+
+function createTimeline(input, algorithm, target) {
+  if (algorithm === 'Linear Search') {
+    return createLinearSearchSteps(input, target)
+  }
+
+  if (algorithm === 'Binary Search') {
+    return createBinarySearchSteps(input, target)
+  }
+
   if (algorithm === 'Selection Sort') {
     return createSelectionSortSteps(input)
   }
@@ -601,6 +737,8 @@ function App() {
   const [selected, setSelected] = useState('Bubble Sort')
   const [array, setArray] = useState(initialArray)
   const [timeline, setTimeline] = useState(() => createTimeline(initialArray, 'Bubble Sort'))
+  const [target, setTarget] = useState(63)
+  const [targetInput, setTargetInput] = useState('63')
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [speed, setSpeed] = useState(500)
@@ -608,13 +746,7 @@ function App() {
 
   const currentAlgorithm = algorithms.find((item) => item.name === selected)
   const currentFrame = timeline[stepIndex]
- const isSupportedSort = [
-  'Bubble Sort',
-  'Selection Sort',
-  'Insertion Sort',
-  'Merge Sort',
-  'Quick Sort',
-].includes(selected)
+  const isSearch = currentAlgorithm.category === 'Searching'
   const isFinished = stepIndex === timeline.length - 1
 
   useEffect(() => {
@@ -632,29 +764,44 @@ function App() {
     return () => clearTimeout(timer)
   }, [isPlaying, stepIndex, timeline, speed])
 
+  function loadTimeline(values, name, value) {
+    setTimeline(createTimeline(values, name, value))
+    setStepIndex(0)
+    setIsPlaying(false)
+  }
+
   function generateArray(size = arraySize) {
     const newArray = Array.from(
       { length: size },
       () => Math.floor(Math.random() * 90) + 10
     )
+    // Pick a target that exists in the new array
+    const newTarget = newArray[Math.floor(Math.random() * newArray.length)]
 
     setArray(newArray)
-    setTimeline(createTimeline(newArray, selected))
-    setStepIndex(0)
-    setIsPlaying(false)
+    setTarget(newTarget)
+    setTargetInput(String(newTarget))
+    loadTimeline(newArray, selected, newTarget)
   }
 
   function resetArray() {
     setArray(initialArray)
     setArraySize(initialArray.length)
-    setTimeline(createTimeline(initialArray, selected))
-    setStepIndex(0)
-    setIsPlaying(false)
+    setTarget(63)
+    setTargetInput('63')
+    loadTimeline(initialArray, selected, 63)
+  }
+
+  function changeTarget(text) {
+    setTargetInput(text)
+    if (text === '') return
+
+    const value = Number(text)
+    setTarget(value)
+    loadTimeline(array, selected, value)
   }
 
   function togglePlay() {
-    if (!isSupportedSort) return
-
     if (isFinished) {
       setStepIndex(0)
       setIsPlaying(true)
@@ -665,27 +812,18 @@ function App() {
   }
 
   function nextStep() {
-    if (!isSupportedSort) return
-
     setIsPlaying(false)
     setStepIndex((previous) => Math.min(previous + 1, timeline.length - 1))
   }
 
   function previousStep() {
-    if (!isSupportedSort) return
-
     setIsPlaying(false)
     setStepIndex((previous) => Math.max(previous - 1, 0))
   }
 
   function changeAlgorithm(name) {
     setSelected(name)
-    setIsPlaying(false)
-
-    if (['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort'].includes(name)) {
-  setTimeline(createTimeline(array, name))
-  setStepIndex(0)
-}
+    loadTimeline(array, name, target)
   }
 
   function changeArraySize(size) {
@@ -836,8 +974,6 @@ function App() {
                 <span className="complexity-label">{currentAlgorithm.complexity}</span>
               </div>
 
-              {isSupportedSort ? (
-                <>
                   <div className="chart animated-chart">
                     {currentFrame.array.map((value, index) => {
                       const isSorted = currentFrame.sorted.includes(index)
@@ -846,10 +982,21 @@ function App() {
                       const isPivot = selected === 'Quick Sort' && currentFrame.pivotIndex === index
                       const isMinimum = selected === 'Selection Sort' && currentFrame.minimum === index
                       const isKey = selected === 'Insertion Sort' && currentFrame.keyIndex === index
+                      const isFound = isSearch && currentFrame.foundIndex === index
+                      const isMiddle = isSearch && currentFrame.middle === index
+                      const isEliminated = isSearch && currentFrame.eliminated.includes(index)
+                      const marker = !isSearch ? '' : [
+                        currentFrame.low === index && 'L',
+                        currentFrame.middle === index && 'M',
+                        currentFrame.high === index && 'H',
+                      ].filter(Boolean).join(' ')
 
                      let barClass = ''
 
-if (isSorted) barClass = 'sorted-bar'
+if (isFound) barClass = 'found-bar'
+else if (isMiddle) barClass = 'middle-bar'
+else if (isEliminated) barClass = 'eliminated-bar'
+else if (isSorted) barClass = 'sorted-bar'
 else if (isSwapping) barClass = 'swapping-bar'
 else if (isPivot) barClass = 'pivot-bar'
 else if (isKey) barClass = 'key-bar'
@@ -865,12 +1012,26 @@ else if (isComparing) barClass = 'comparing-bar'
                             <span>{value}</span>
                           </div>
                           <small>{index}</small>
+                          {isSearch && <b className="range-marker">{marker}</b>}
                         </div>
                       )
                     })}
                   </div>
 
-                  <div className="chart-legend">{selected === 'Quick Sort' && (
+                  <div className="chart-legend">
+                    {isSearch ? (
+                      <>
+                        <span><i className="legend-unsorted" /> NOT CHECKED</span>
+                        {selected === 'Linear Search' ? (
+                          <span><i className="legend-comparing" /> CHECKING</span>
+                        ) : (
+                          <span><i className="legend-middle" /> MIDDLE (L / M / H)</span>
+                        )}
+                        <span><i className="legend-eliminated" /> RULED OUT</span>
+                        <span><i className="legend-sorted" /> FOUND</span>
+                      </>
+                    ) : (
+                      <>{selected === 'Quick Sort' && (
   <span><i className="legend-pivot" /> PIVOT</span>
 )}
   <span><i className="legend-unsorted" /> UNSORTED</span>
@@ -886,7 +1047,9 @@ else if (isComparing) barClass = 'comparing-bar'
 
   <span><i className="legend-swapping" /> SWAPPING</span>
   <span><i className="legend-sorted" /> SORTED</span>
-</div>
+</>
+                    )}
+                  </div>
 
                   <div className="algorithm-message">
                     <span>LIVE EXPLANATION</span>
@@ -895,7 +1058,10 @@ else if (isComparing) barClass = 'comparing-bar'
 
                   <div className="metrics">
                     <div><span>COMPARISONS</span><strong>{currentFrame.comparisons}</strong></div>
-                    <div><span>SWAPS</span><strong>{currentFrame.swaps}</strong></div>
+                    <div>
+                      <span>{isSearch ? 'TARGET' : 'SWAPS'}</span>
+                      <strong>{isSearch ? target : currentFrame.swaps}</strong>
+                    </div>
                     <div><span>PROGRESS</span><strong>{stepIndex + 1} / {timeline.length}</strong></div>
                   </div>
 
@@ -911,6 +1077,17 @@ else if (isComparing) barClass = 'comparing-bar'
                   </div>
 
                   <div className="settings-row">
+                    {isSearch && (
+                      <label>
+                        SEARCH FOR
+                        <input
+                          type="number"
+                          value={targetInput}
+                          onChange={(event) => changeTarget(event.target.value)}
+                        />
+                      </label>
+                    )}
+
                     <label>
                       ARRAY SIZE
                       <select
@@ -938,25 +1115,15 @@ else if (isComparing) barClass = 'comparing-bar'
 
                   {isFinished && (
                     <div className="completion-message">
-                      ✓ Array sorted successfully!
+                      {!isSearch
+                        ? '✓ Array sorted successfully!'
+                        : currentFrame.foundIndex !== null
+                          ? `✓ ${target} found at index ${currentFrame.foundIndex}`
+                          : `✕ ${target} was not found`}
                     </div>
                   )}
-                </>
-              ) : (
-                <div className="coming-soon">
-                  <span>COMING NEXT</span>
-                  <h3>{selected}</h3>
-                  <p>This algorithm will be added to the interactive visualizer in an upcoming development phase.</p>
-                  <button className="next-button" onClick={() => changeAlgorithm('Bubble Sort')}>
-                    Explore Bubble Sort →
-                  </button>
-                </div>
-              )}
-
               <p className="workspace-note">
-                {isSupportedSort
-                  ? `${selected} · Real comparisons · Step-by-step execution`
-                  : 'This algorithm is currently in the development roadmap.'}
+                {selected} · Real comparisons · Step-by-step execution
               </p>
             </div>
           </div>

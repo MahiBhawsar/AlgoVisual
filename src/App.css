@@ -1689,3 +1689,55 @@ select {
 .legend-pivot {
   background: #91AA91;
 }
+
+/* =================================
+   LINEAR & BINARY SEARCH
+================================= */
+
+.middle-bar {
+  background: #B97869 !important;
+  border-color: #E4A092 !important;
+  box-shadow: 0 0 18px #B9786955;
+}
+
+.found-bar {
+  background: #91AA91 !important;
+  border-color: #C0D7BC !important;
+  box-shadow: 0 0 18px #91AA9188;
+}
+
+.eliminated-bar {
+  opacity: 0.25;
+}
+
+.legend-middle {
+  background: #B97869;
+}
+
+.chart-legend .legend-eliminated {
+  background: #C6A95D;
+  opacity: 0.25;
+}
+
+.range-marker {
+  min-height: 14px;
+  color: var(--butter);
+  font: 700 10px 'DM Mono', monospace;
+  white-space: nowrap;
+}
+
+.settings-row input {
+  width: 90px;
+  min-height: 38px;
+  margin-left: 8px;
+  padding: 8px 14px;
+  color: var(--ivory);
+  background: #303137;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font: inherit;
+}
+
+.settings-row input:focus {
+  border-color: var(--butter);
+}
