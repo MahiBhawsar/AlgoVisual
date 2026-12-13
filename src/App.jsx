@@ -447,6 +447,136 @@ function createMergeSortSteps(input) {
 
   return frames
 }
+
+function createQuickSortSteps(input) {
+  const values = [...input]
+  const frames = []
+
+  let comparisons = 0
+  let swaps = 0
+
+  frames.push({
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: [],
+    minimum: null,
+    pivotIndex: null,
+    comparisons,
+    swaps,
+    description: 'Ready! Quick Sort will choose a pivot and partition the array.',
+  })
+
+  function quickSort(low, high) {
+    if (low > high) return
+
+    if (low === high) {
+      frames.push({
+        array: [...values],
+        comparing: [],
+        swapping: [],
+        sorted: [low],
+        minimum: null,
+        pivotIndex: null,
+        comparisons,
+        swaps,
+        description: `${values[low]} is in its correct position.`,
+      })
+      return
+    }
+
+    const pivot = values[high]
+    let i = low - 1
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [],
+      sorted: [],
+      minimum: null,
+      pivotIndex: high,
+      comparisons,
+      swaps,
+      description: `Choosing ${pivot} as the pivot. We will move smaller elements to its left.`,
+    })
+
+    for (let j = low; j < high; j++) {
+      comparisons++
+
+      frames.push({
+        array: [...values],
+        comparing: [j, high],
+        swapping: [],
+        sorted: [],
+        minimum: null,
+        pivotIndex: high,
+        comparisons,
+        swaps,
+        description: `Comparing ${values[j]} with pivot ${pivot}.`,
+      })
+
+      if (values[j] < pivot) {
+        i++
+
+        if (i !== j) {
+          ;[values[i], values[j]] = [values[j], values[i]]
+          swaps++
+
+          frames.push({
+            array: [...values],
+            comparing: [],
+            swapping: [i, j],
+            sorted: [],
+            minimum: null,
+            pivotIndex: high,
+            comparisons,
+            swaps,
+            description: `${values[i]} moves to the left side of the pivot.`,
+          })
+        }
+      }
+    }
+
+    if (i + 1 !== high) {
+      ;[values[i + 1], values[high]] = [values[high], values[i + 1]]
+      swaps++
+    }
+
+    const pivotPosition = i + 1
+
+    frames.push({
+      array: [...values],
+      comparing: [],
+      swapping: [pivotPosition],
+      sorted: [pivotPosition],
+      minimum: null,
+      pivotIndex: pivotPosition,
+      comparisons,
+      swaps,
+      description: `Pivot ${values[pivotPosition]} is now in its correct position.`,
+    })
+
+    quickSort(low, pivotPosition - 1)
+    quickSort(pivotPosition + 1, high)
+  }
+
+  quickSort(0, values.length - 1)
+
+  frames.push({
+    array: [...values],
+    comparing: [],
+    swapping: [],
+    sorted: values.map((_, index) => index),
+    minimum: null,
+    pivotIndex: null,
+    comparisons,
+    swaps,
+    description: 'Sorting complete! The entire array is now sorted.',
+  })
+
+  return frames
+}
+
 function createTimeline(input, algorithm) {
   if (algorithm === 'Selection Sort') {
     return createSelectionSortSteps(input)
@@ -460,9 +590,12 @@ function createTimeline(input, algorithm) {
     return createMergeSortSteps(input)
   }
 
+  if (algorithm === 'Quick Sort') {
+    return createQuickSortSteps(input)
+  }
+
   return createBubbleSortSteps(input)
 }
-
 
 function App() {
   const [selected, setSelected] = useState('Bubble Sort')
@@ -475,7 +608,13 @@ function App() {
 
   const currentAlgorithm = algorithms.find((item) => item.name === selected)
   const currentFrame = timeline[stepIndex]
-  const isSupportedSort = ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort'].includes(selected)
+ const isSupportedSort = [
+  'Bubble Sort',
+  'Selection Sort',
+  'Insertion Sort',
+  'Merge Sort',
+  'Quick Sort',
+].includes(selected)
   const isFinished = stepIndex === timeline.length - 1
 
   useEffect(() => {
@@ -704,16 +843,18 @@ function App() {
                       const isSorted = currentFrame.sorted.includes(index)
                       const isSwapping = currentFrame.swapping.includes(index)
                       const isComparing = currentFrame.comparing.includes(index)
+                      const isPivot = selected === 'Quick Sort' && currentFrame.pivotIndex === index
                       const isMinimum = selected === 'Selection Sort' && currentFrame.minimum === index
                       const isKey = selected === 'Insertion Sort' && currentFrame.keyIndex === index
 
-                      let barClass = ''
+                     let barClass = ''
 
-                      if (isSorted) barClass = 'sorted-bar'
-                      else if (isSwapping) barClass = 'swapping-bar'
-                      else if (isKey) barClass = 'key-bar'
-                      else if (isMinimum) barClass = 'minimum-bar'
-                      else if (isComparing) barClass = 'comparing-bar'
+if (isSorted) barClass = 'sorted-bar'
+else if (isSwapping) barClass = 'swapping-bar'
+else if (isPivot) barClass = 'pivot-bar'
+else if (isKey) barClass = 'key-bar'
+else if (isMinimum) barClass = 'minimum-bar'
+else if (isComparing) barClass = 'comparing-bar'
 
                       return (
                         <div className="chart-column" key={index}>
@@ -729,7 +870,9 @@ function App() {
                     })}
                   </div>
 
-                  <div className="chart-legend">
+                  <div className="chart-legend">{selected === 'Quick Sort' && (
+  <span><i className="legend-pivot" /> PIVOT</span>
+)}
   <span><i className="legend-unsorted" /> UNSORTED</span>
   <span><i className="legend-comparing" /> COMPARING</span>
 

@@ -1676,3 +1676,16 @@ select {
 .legend-key {
   background: #B97869;
 }
+/* =================================
+   QUICK SORT — PIVOT HIGHLIGHT
+================================= */
+
+.pivot-bar {
+  background: #91AA91 !important;
+  border-color: #B6D1B6 !important;
+  box-shadow: 0 0 18px #91AA9155;
+}
+
+.legend-pivot {
+  background: #91AA91;
+}
